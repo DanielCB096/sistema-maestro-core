@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SistemaMaestro.Cli/SistemaMaestro.Cli.csproj" />
+    <Project Path="src/SistemaMaestro.Core/SistemaMaestro.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SistemaMaestro.Core.Tests/SistemaMaestro.Core.Tests.csproj" />
+  </Folder>
+</Solution>

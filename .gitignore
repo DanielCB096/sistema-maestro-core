@@ -1,0 +1,13 @@
+﻿bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+artifacts/
+*.pem
+*.sml
+*.poslic
+*.log
+.DS_Store
+Thumbs.db
