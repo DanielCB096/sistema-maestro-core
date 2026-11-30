@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 0.2.1 — 2026-11-30
+
+- El paquete apunta solo a `net8.0` para que POSale (.NET 8) y los productos .NET 10 lo consuman sin multi-target.
+- Sin cambios de API.
+
+
 ## 0.2.0 — 2026-11-30
 
 - Manifiesto de versión firmado con producto, versión, esquema, URL, SHA-256, canal y notas.

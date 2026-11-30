@@ -13,7 +13,7 @@ Rebanadas actuales:
 
 ## Estado
 
-**Versión 0.2.0.** 22 pruebas, multi-target `net8.0;net10.0`.
+**Versión 0.2.1.** 22 pruebas, `net8.0` (compatible con .NET 8 y .NET 10).
 **Repo:** <https://github.com/DanielCB096/sistema-maestro-core>.
 
 ## Construir y probar
