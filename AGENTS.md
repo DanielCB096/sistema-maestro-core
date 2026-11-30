@@ -35,7 +35,7 @@ dotnet run --project src/SistemaMaestro.Cli -- --help
 ## Estado
 
 - Licencias 0.1.0 implementadas y probadas.
-- Pendiente: integrar en Taller (primero) y POSale (adaptador), publicar paquete
-  NuGet y definir el remoto.
+- Pendiente: publicar el paquete NuGet e integrar en Taller (primero) y POSale
+  (adaptador).
 - No implementar manifiesto de versión, respaldos ni panel del dueño sin una
   decisión nueva.

@@ -12,7 +12,8 @@ que nunca bloquean la operación.
 
 ## Estado
 
-**Versión 0.1.0.** 13 pruebas. Repositorio local pendiente de remoto.
+**Versión 0.1.0.** 13 pruebas.
+**Repo:** <https://github.com/DanielCB096/sistema-maestro-core>.
 
 ## Construir y probar
 
