@@ -1,5 +1,7 @@
 ﻿using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.Json;
+using SistemaMaestro.Core.Health;
 using SistemaMaestro.Core.Licensing;
 using SistemaMaestro.Core.Updates;
 
@@ -21,6 +23,7 @@ static int Run(string[] args)
             "issue" or "emitir" => Issue(args),
             "verify" or "verificar" => Verify(args),
             "manifest" or "manifiesto" => Manifest(args),
+            "health" or "salud" => Health(args),
             _ => Error($"Comando desconocido: {args[0]}"),
         };
     }
@@ -118,6 +121,81 @@ static int Issue(string[] args)
     Console.WriteLine($"Folio: {license.LicenseId}");
     Console.WriteLine($"Puestos: {license.Seats}");
     Console.WriteLine($"Soporte hasta: {(supportUntil?.ToString("yyyy-MM-dd") ?? "sin fecha")}");
+    return 0;
+}
+
+static int Health(string[] args)
+{
+    if (args.Length < 2 || args[1] is "-h" or "--help")
+    {
+        Console.WriteLine("""
+            health show --file health.json
+            health verify --file health.json
+            health backup --file respaldo.db [--verified]
+            """);
+        return args.Length < 2 ? 1 : 0;
+    }
+
+    return args[1].ToLowerInvariant() switch
+    {
+        "show" or "mostrar" => HealthShow(args),
+        "verify" or "verificar" => HealthVerify(args),
+        "backup" or "respaldo" => HealthBackup(args),
+        _ => Error($"Subcomando de salud desconocido: {args[1]}"),
+    };
+}
+
+static int HealthShow(string[] args)
+{
+    var path = Option(args, "--file") ?? Option(args, "--archivo");
+    if (string.IsNullOrWhiteSpace(path)) return Error("Falta --file");
+
+    var result = HealthCodec.ReadFile(path);
+    if (!result.IsValid) return Error(result.Error);
+
+    var report = result.Report!;
+    Console.WriteLine($"Producto: {report.Product} {report.AppVersion} (esquema {report.SchemaVersion})");
+    Console.WriteLine($"Generado: {report.GeneratedAt:yyyy-MM-dd HH:mm}");
+    if (report.License is { } license)
+    {
+        Console.WriteLine($"Licencia: {license.Level} · {license.Customer} {license.LicenseId}");
+        if (license.SupportUntil is { } until)
+            Console.WriteLine($"Soporte hasta: {until:yyyy-MM-dd}");
+    }
+    if (report.LastBackup is { } backup)
+    {
+        Console.WriteLine($"Respaldo: {backup.Path} · {backup.Bytes} bytes · verificado={backup.Verified}");
+    }
+    foreach (var warning in report.Warnings)
+        Console.WriteLine($"Aviso: {warning}");
+    return 0;
+}
+
+static int HealthVerify(string[] args)
+{
+    var path = Option(args, "--file") ?? Option(args, "--archivo");
+    if (string.IsNullOrWhiteSpace(path)) return Error("Falta --file");
+
+    var result = HealthCodec.ReadFile(path);
+    if (!result.IsValid) return Error(result.Error);
+
+    Console.WriteLine($"Válido: {result.Report!.Product} {result.Report.AppVersion}");
+    return 0;
+}
+
+static int HealthBackup(string[] args)
+{
+    var path = Option(args, "--file") ?? Option(args, "--archivo");
+    if (string.IsNullOrWhiteSpace(path)) return Error("Falta --file");
+
+    var summary = HealthCodec.DescribeBackup(
+        path,
+        args.Any(a => string.Equals(a, "--verified", StringComparison.OrdinalIgnoreCase)));
+    Console.WriteLine(JsonSerializer.Serialize(summary, new JsonSerializerOptions
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+    }));
     return 0;
 }
 

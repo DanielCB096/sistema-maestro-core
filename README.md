@@ -5,6 +5,7 @@ Núcleo delgado y compartido del catálogo **SistemaMaestro**.
 Rebanadas actuales:
 1. **Licencias offline** firmadas, con prueba de 30 días y avisos que nunca bloquean.
 2. **Manifiesto de versión** firmado, con hash del paquete y decisión de actualización.
+3. **Reporte de salud** y resumen de respaldo, legible por soporte o panel del dueño.
 
 - .NET 10, sin dependencias externas.
 - No conoce SQLite, ASP.NET, MAUI ni la UI de ningún producto.
@@ -13,7 +14,7 @@ Rebanadas actuales:
 
 ## Estado
 
-**Versión 0.2.1.** 23 pruebas, `net8.0` (compatible con .NET 8 y .NET 10).
+**Versión 0.3.0.** 29 pruebas, `net8.0` (compatible con .NET 8 y .NET 10).
 **Repo:** <https://github.com/DanielCB096/sistema-maestro-core>.
 
 ## Construir y probar
@@ -83,6 +84,29 @@ dotnet run --project src/SistemaMaestro.Cli -- manifest verify `
 El manifiesto incluye producto, versión, esquema, fecha, URL, SHA-256, canal y
 notas. `ManifestEvaluator` decide si hay actualización, si requiere respaldo por
 cambio de esquema y si se debe rechazar un esquema menor.
+
+## Reporte de salud
+
+El producto escribe `health.json` junto a sus datos. El núcleo solo lo lee y lo
+valida; no abre la base ni llama a la red.
+
+```json
+{
+  "version": 1,
+  "product": "taller",
+  "appVersion": "0.4.0",
+  "schemaVersion": 3,
+  "generatedAt": "2026-11-30T10:00:00-06:00",
+  "license": { "hasLicense": true, "level": "Licensed", "customer": "Taller", "licenseId": "T-001", "supportUntil": "2027-11-30", "showWarning": false },
+  "lastBackup": { "path": "backups/taller.db", "bytes": 4096, "sha256": "…", "verified": true, "createdAt": "2026-11-30T09:55:00-06:00" },
+  "warnings": []
+}
+```
+
+```powershell
+dotnet run --project src/SistemaMaestro.Cli -- health show --file health.json
+dotnet run --project src/SistemaMaestro.Cli -- health backup --file respaldo.db
+```
 
 ## Formato
 

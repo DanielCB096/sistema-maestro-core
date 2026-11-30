@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 0.3.0 — 2026-11-30
+
+- Reporte de salud (`health.json`) con versión, esquema, licencia, último respaldo y avisos.
+- `HealthCodec` lee/valida y calcula SHA-256/tamaño de un respaldo sin abrir la base.
+- CLI `health show`, `health verify`, `health backup`.
+- 29 pruebas.
+
+
 ## 0.2.3 — 2026-11-30
 
 - Las fechas ISO con hora/zona (`2026-11-27T00:00:00-06:00`) se leen como fecha, sin perder el soporte de licencias POSale antiguas.
