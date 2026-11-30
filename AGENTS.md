@@ -30,7 +30,7 @@ dotnet run --project src/SistemaMaestro.Cli -- --help
 
 - `src/SistemaMaestro.Core/Licensing`: payload, codec, evaluador.
 - `src/SistemaMaestro.Cli`: herramienta de llaves, emisión y verificación.
-- `tests/SistemaMaestro.Core.Tests`: 22 pruebas.
+- `tests/SistemaMaestro.Core.Tests`: 23 pruebas.
 
 ## Estado
 
