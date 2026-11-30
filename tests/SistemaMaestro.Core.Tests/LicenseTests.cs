@@ -204,4 +204,30 @@ public sealed class LicenseTests : IClassFixture<KeysFixture>
         Assert.Equal(LicenseLevel.Trial, status.Level);
         Assert.Equal(30, status.TrialDaysRemaining);
     }
+
+    [Fact]
+    public void FormatoPosale_AceptaFechaConHoraYOffset()
+    {
+        const string legacy = """
+            {
+              "version": 1,
+              "producto": "POSale",
+              "cliente": "Abarrotes",
+              "licenciaId": "POS-009",
+              "emitida": "2026-11-27T00:00:00-06:00",
+              "tipo": "Perpetua",
+              "cajas": 1,
+              "soporteHasta": "2027-11-27T00:00:00-06:00",
+              "notas": ""
+            }
+            """;
+
+        var content = LicenseCodec.CreateFromJson(legacy, _keys.PrivatePem);
+        var result = LicenseCodec.Verify(content, _keys.PublicPem, "posale");
+
+        Assert.True(result.IsValid, result.Error);
+        Assert.Equal(new DateOnly(2027, 11, 27), result.License!.SupportUntil);
+        Assert.Equal(new DateOnly(2026, 11, 27), result.License.Issued);
+    }
+
 }

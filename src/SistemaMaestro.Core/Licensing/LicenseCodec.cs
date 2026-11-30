@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -208,7 +209,11 @@ public static class LicenseCodec
     {
         var text = Text(root, names);
         if (string.IsNullOrWhiteSpace(text)) return null;
-        return DateOnly.TryParse(text, out var date) ? date : null;
+        if (DateOnly.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            return date;
+        if (DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var value))
+            return DateOnly.FromDateTime(value.DateTime);
+        return null;
     }
 
     private static List<string> Features(JsonElement root)

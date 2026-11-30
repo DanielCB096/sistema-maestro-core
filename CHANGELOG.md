@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 0.2.3 — 2026-11-30
+
+- Las fechas ISO con hora/zona (`2026-11-27T00:00:00-06:00`) se leen como fecha, sin perder el soporte de licencias POSale antiguas.
+- 23 pruebas.
+
+
 ## 0.2.2 — 2026-11-30
 
 - El sobre de licencia emite y acepta `firma` además de `signature`, para compatibilidad con licencias e instalaciones POSale existentes.
