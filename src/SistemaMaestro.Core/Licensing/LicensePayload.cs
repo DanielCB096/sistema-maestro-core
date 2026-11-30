@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace SistemaMaestro.Core.Licensing;
 
 /// <summary>
@@ -23,6 +25,11 @@ public sealed class LicenseEnvelope
 {
     public string Payload { get; set; } = string.Empty;
     public string Signature { get; set; } = string.Empty;
+
+    // POSale usó "firma" durante su primera versión. Se emite y acepta para no
+    // invalidar licencias ni instalaciones anteriores.
+    [JsonPropertyName("firma")]
+    public string? Firma { get; set; }
 }
 
 public sealed record LicenseVerification(

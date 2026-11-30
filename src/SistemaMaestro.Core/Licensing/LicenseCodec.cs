@@ -62,15 +62,17 @@ public static class LicenseCodec
         try
         {
             var envelope = JsonSerializer.Deserialize<LicenseEnvelope>(content, EnvelopeOptions);
+            var signatureBase64 = envelope?.Signature;
+            if (string.IsNullOrWhiteSpace(signatureBase64)) signatureBase64 = envelope?.Firma;
             if (envelope is null ||
                 string.IsNullOrWhiteSpace(envelope.Payload) ||
-                string.IsNullOrWhiteSpace(envelope.Signature))
+                string.IsNullOrWhiteSpace(signatureBase64))
             {
                 return new LicenseVerification(false, null, "El archivo de licencia está incompleto.");
             }
 
             var payloadBytes = Convert.FromBase64String(envelope.Payload);
-            var signature = Convert.FromBase64String(envelope.Signature);
+            var signature = Convert.FromBase64String(signatureBase64);
 
             using var rsa = RSA.Create();
             rsa.ImportFromPem(publicKeyPem);
@@ -129,10 +131,12 @@ public static class LicenseCodec
         rsa.ImportFromPem(privateKeyPem);
         var signature = rsa.SignData(payload, HashAlgorithmName.SHA256, RSASignaturePadding.Pss);
 
+        var firma = Convert.ToBase64String(signature);
         return JsonSerializer.Serialize(new LicenseEnvelope
         {
             Payload = Convert.ToBase64String(payload),
-            Signature = Convert.ToBase64String(signature),
+            Signature = firma,
+            Firma = firma,
         }, EnvelopeOptions);
     }
 

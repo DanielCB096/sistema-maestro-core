@@ -1,5 +1,11 @@
 ﻿# Changelog
 
+## 0.2.2 — 2026-11-30
+
+- El sobre de licencia emite y acepta `firma` además de `signature`, para compatibilidad con licencias e instalaciones POSale existentes.
+- 22 pruebas.
+
+
 ## 0.2.1 — 2026-11-30
 
 - El paquete apunta solo a `net8.0` para que POSale (.NET 8) y los productos .NET 10 lo consuman sin multi-target.
