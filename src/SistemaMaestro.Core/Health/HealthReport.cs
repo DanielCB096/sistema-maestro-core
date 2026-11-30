@@ -27,6 +27,7 @@ public sealed class LicenseSummary
     public string Customer { get; set; } = string.Empty;
     public string LicenseId { get; set; } = string.Empty;
     public DateOnly? SupportUntil { get; set; }
+    public int TrialDaysRemaining { get; set; }
     public bool ShowWarning { get; set; }
 
     public static LicenseSummary FromStatus(LicenseStatus status) => new()
@@ -36,6 +37,7 @@ public sealed class LicenseSummary
         Customer = status.Customer,
         LicenseId = status.LicenseId,
         SupportUntil = status.SupportUntil,
+        TrialDaysRemaining = status.TrialDaysRemaining,
         ShowWarning = status.ShowWarning,
     };
 }

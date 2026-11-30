@@ -30,11 +30,11 @@ dotnet run --project src/SistemaMaestro.Cli -- --help
 
 - `src/SistemaMaestro.Core/Licensing`: payload, codec, evaluador.
 - `src/SistemaMaestro.Cli`: herramienta de llaves, emisión y verificación.
-- `tests/SistemaMaestro.Core.Tests`: 29 pruebas.
+- `tests/SistemaMaestro.Core.Tests`: 41 pruebas.
 
 ## Estado
 
-- Licencias 0.1.0, manifiesto 0.2.0 y reporte de salud 0.3.0 implementados y probados.
+- Licencias 0.1.0, manifiesto 0.2.0, salud 0.3.0 y panel 0.4.0 implementados y probados.
 - Licencias integradas en Taller 0.3.0; manifiesto aún sin integrar.
 - Pendiente: adaptador POSale, integración del manifiesto y publicación del paquete.
 - No implementar manifiesto de versión, respaldos ni panel del dueño sin una

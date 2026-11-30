@@ -5,7 +5,7 @@ Núcleo delgado y compartido del catálogo **SistemaMaestro**.
 Rebanadas actuales:
 1. **Licencias offline** firmadas, con prueba de 30 días y avisos que nunca bloquean.
 2. **Manifiesto de versión** firmado, con hash del paquete y decisión de actualización.
-3. **Reporte de salud** y resumen de respaldo, legible por soporte o panel del dueño.
+3. **Reporte de salud**, reglas de semáforo y publicación en la carpeta común del panel del dueño.
 
 - .NET 10, sin dependencias externas.
 - No conoce SQLite, ASP.NET, MAUI ni la UI de ningún producto.
@@ -14,7 +14,7 @@ Rebanadas actuales:
 
 ## Estado
 
-**Versión 0.3.0.** 29 pruebas, `net8.0` (compatible con .NET 8 y .NET 10).
+**Versión 0.4.0.** 41 pruebas, `net8.0` (compatible con .NET 8 y .NET 10).
 **Repo:** <https://github.com/DanielCB096/sistema-maestro-core>.
 
 ## Construir y probar
@@ -106,6 +106,17 @@ valida; no abre la base ni llama a la red.
 ```powershell
 dotnet run --project src/SistemaMaestro.Cli -- health show --file health.json
 dotnet run --project src/SistemaMaestro.Cli -- health backup --file respaldo.db
+```
+
+## Panel del dueño
+
+`HealthPanelRules` convierte un `health.json` en verde/ámbar/rojo/gris con reglas
+puras y `HealthPublisher` copia el reporte a
+`%ProgramData%\SistemaMaestro\health\{producto}.json`.
+
+```csharp
+var evaluation = HealthPanelRules.Evaluate(report, DateTimeOffset.Now);
+var publish = HealthPublisher.Publish(report); // no lanza si no hay permiso
 ```
 
 ## Formato

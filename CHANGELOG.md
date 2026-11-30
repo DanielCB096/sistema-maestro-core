@@ -1,5 +1,13 @@
 ﻿# Changelog
 
+## 0.4.0 — 2026-11-30
+
+- `HealthPanelRules` con semáforo verde/ámbar/rojo/gris, antigüedad y acciones.
+- `HealthPublisher` publica en `%ProgramData%\SistemaMaestro\health\` sin romper si no hay permiso.
+- `LicenseSummary.TrialDaysRemaining` para el panel.
+- 41 pruebas.
+
+
 ## 0.3.0 — 2026-11-30
 
 - Reporte de salud (`health.json`) con versión, esquema, licencia, último respaldo y avisos.
