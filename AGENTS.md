@@ -30,12 +30,12 @@ dotnet run --project src/SistemaMaestro.Cli -- --help
 
 - `src/SistemaMaestro.Core/Licensing`: payload, codec, evaluador.
 - `src/SistemaMaestro.Cli`: herramienta de llaves, emisión y verificación.
-- `tests/SistemaMaestro.Core.Tests`: 13 pruebas.
+- `tests/SistemaMaestro.Core.Tests`: 22 pruebas.
 
 ## Estado
 
-- Licencias 0.1.0 implementadas y probadas.
-- Pendiente: publicar el paquete NuGet e integrar en Taller (primero) y POSale
-  (adaptador).
+- Licencias 0.1.0 y manifiesto de versión 0.2.0 implementados y probados.
+- Licencias integradas en Taller 0.3.0; manifiesto aún sin integrar.
+- Pendiente: adaptador POSale, integración del manifiesto y publicación del paquete.
 - No implementar manifiesto de versión, respaldos ni panel del dueño sin una
   decisión nueva.

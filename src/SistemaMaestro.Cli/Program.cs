@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 using System.Security.Cryptography;
 using SistemaMaestro.Core.Licensing;
+using SistemaMaestro.Core.Updates;
 
 return Run(args);
 
@@ -19,6 +20,7 @@ static int Run(string[] args)
             "keygen" or "generar-claves" => Keygen(args),
             "issue" or "emitir" => Issue(args),
             "verify" or "verificar" => Verify(args),
+            "manifest" or "manifiesto" => Manifest(args),
             _ => Error($"Comando desconocido: {args[0]}"),
         };
     }
@@ -119,6 +121,119 @@ static int Issue(string[] args)
     return 0;
 }
 
+static int Manifest(string[] args)
+{
+    if (args.Length < 2 || args[1] is "-h" or "--help")
+    {
+        Console.WriteLine("""
+            manifest create --product taller --app-version 0.4.0 --schema-version 3
+                            --file paquete.zip --url https://... [--notes "..."]
+                            [--channel stable] [--private ruta] [--out manifiesto.smlm]
+            manifest verify --public llave.pem --file manifiesto.smlm --product taller
+            """);
+        return args.Length < 2 ? 1 : 0;
+    }
+
+    return args[1].ToLowerInvariant() switch
+    {
+        "create" or "crear" => ManifestCreate(args),
+        "verify" or "verificar" => ManifestVerify(args),
+        _ => Error($"Subcomando de manifiesto desconocido: {args[1]}"),
+    };
+}
+
+static int ManifestCreate(string[] args)
+{
+    var privatePath = Option(args, "--private") ?? Option(args, "--privada")
+        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+            ".sistema-maestro", "private.pem");
+    var product = Option(args, "--product") ?? Option(args, "--producto");
+    var appVersion = Option(args, "--app-version") ?? Option(args, "--version-app");
+    var schemaText = Option(args, "--schema-version") ?? Option(args, "--version-esquema");
+    var packageFile = Option(args, "--file") ?? Option(args, "--archivo");
+    var sha = Option(args, "--sha256");
+    var url = Option(args, "--url") ?? Option(args, "--paquete");
+    var notes = Option(args, "--notes") ?? Option(args, "--notas") ?? string.Empty;
+    var channel = Option(args, "--channel") ?? Option(args, "--canal") ?? "stable";
+    var releasedText = Option(args, "--released-at") ?? Option(args, "--publicado");
+    var output = Option(args, "--out") ?? Option(args, "--salida")
+        ?? $"manifiesto-{product ?? "producto"}-{appVersion ?? "version"}.smlm";
+
+    if (string.IsNullOrWhiteSpace(product)) return Error("Falta --product");
+    if (string.IsNullOrWhiteSpace(appVersion)) return Error("Falta --app-version");
+    if (!int.TryParse(schemaText, out var schema) || schema < 0)
+        return Error("Falta --schema-version (entero >= 0)");
+    if (string.IsNullOrWhiteSpace(url)) return Error("Falta --url");
+    if (!File.Exists(privatePath)) return Error($"No existe la llave privada: {privatePath}");
+
+    if (!string.IsNullOrWhiteSpace(packageFile))
+    {
+        if (!File.Exists(packageFile)) return Error($"No existe el paquete: {packageFile}");
+        sha = ManifestCodec.ComputeSha256(packageFile);
+    }
+
+    if (string.IsNullOrWhiteSpace(sha)) return Error("Falta --file o --sha256");
+
+    DateOnly? released = null;
+    if (!string.IsNullOrWhiteSpace(releasedText))
+    {
+        if (!DateOnly.TryParseExact(releasedText, "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var date))
+        {
+            return Error("--released-at debe ser yyyy-MM-dd");
+        }
+        released = date;
+    }
+
+    var manifest = new VersionManifest
+    {
+        Product = product,
+        AppVersion = appVersion,
+        SchemaVersion = schema,
+        ReleasedAt = released ?? DateOnly.FromDateTime(DateTime.Today),
+        PackageUrl = url,
+        Sha256 = sha,
+        Channel = channel,
+        Notes = notes,
+    };
+
+    var content = ManifestCodec.Create(manifest, File.ReadAllText(privatePath));
+    var directory = Path.GetDirectoryName(Path.GetFullPath(output));
+    if (!string.IsNullOrWhiteSpace(directory)) Directory.CreateDirectory(directory);
+    File.WriteAllText(output, content);
+
+    Console.WriteLine($"Manifiesto: {Path.GetFullPath(output)}");
+    Console.WriteLine($"Producto: {manifest.Product}");
+    Console.WriteLine($"Versión: {manifest.AppVersion} | esquema {manifest.SchemaVersion}");
+    Console.WriteLine($"SHA-256: {manifest.Sha256}");
+    return 0;
+}
+
+static int ManifestVerify(string[] args)
+{
+    var publicPath = Option(args, "--public") ?? Option(args, "--publica");
+    var filePath = Option(args, "--file") ?? Option(args, "--archivo");
+    var product = Option(args, "--product") ?? Option(args, "--producto");
+
+    if (string.IsNullOrWhiteSpace(publicPath) || !File.Exists(publicPath))
+        return Error("Falta --public o el archivo no existe");
+    if (string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath))
+        return Error("Falta --file o el archivo no existe");
+    if (string.IsNullOrWhiteSpace(product))
+        return Error("Falta --product");
+
+    var result = ManifestCodec.Verify(File.ReadAllText(filePath), File.ReadAllText(publicPath), product);
+    if (!result.IsValid) return Error(result.Error);
+
+    var manifest = result.Manifest!;
+    Console.WriteLine($"Válido: {manifest.Product} {manifest.AppVersion}");
+    Console.WriteLine($"Esquema: {manifest.SchemaVersion}");
+    Console.WriteLine($"Paquete: {manifest.PackageUrl}");
+    Console.WriteLine($"SHA-256: {manifest.Sha256}");
+    Console.WriteLine($"Canal: {manifest.Channel}");
+    return 0;
+}
+
 static int Verify(string[] args)
 {
     var publicPath = Option(args, "--public") ?? Option(args, "--publica");
@@ -178,6 +293,10 @@ static void Help()
                   [--features "taller,whatsapp"] [--notes "..."]
                   [--private ruta] [--out licencia.sml]
           verify  --public llave.pem --file licencia.sml --product taller
+
+          manifest create --product taller --app-version 0.4.0 --schema-version 3
+                          --file paquete.zip --url https://... --private ruta
+          manifest verify --public llave.pem --file manifiesto.smlm --product taller
 
         La llave privada nunca se guarda en el repositorio.
         """);

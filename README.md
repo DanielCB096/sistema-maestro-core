@@ -2,8 +2,9 @@
 
 Núcleo delgado y compartido del catálogo **SistemaMaestro**.
 
-Primera rebanada: **licencias offline** firmadas, con prueba de 30 días y avisos
-que nunca bloquean la operación.
+Rebanadas actuales:
+1. **Licencias offline** firmadas, con prueba de 30 días y avisos que nunca bloquean.
+2. **Manifiesto de versión** firmado, con hash del paquete y decisión de actualización.
 
 - .NET 10, sin dependencias externas.
 - No conoce SQLite, ASP.NET, MAUI ni la UI de ningún producto.
@@ -12,7 +13,7 @@ que nunca bloquean la operación.
 
 ## Estado
 
-**Versión 0.1.0.** 13 pruebas.
+**Versión 0.2.0.** 22 pruebas, multi-target `net8.0;net10.0`.
 **Repo:** <https://github.com/DanielCB096/sistema-maestro-core>.
 
 ## Construir y probar
@@ -65,6 +66,23 @@ var estado = LicenseEvaluator.Evaluate(
 
 El producto guarda su propio `primerArranque` (por ejemplo, un JSON junto a la
 base). El núcleo no escribe archivos.
+
+## Manifiesto de versión
+
+```powershell
+dotnet run --project src/SistemaMaestro.Cli -- manifest create `
+  --product taller --app-version 0.4.0 --schema-version 3 `
+  --file .\paquete.zip --url "https://.../paquete.zip" `
+  --private "$env:USERPROFILE\.sistema-maestro\private.pem" `
+  --out .\manifiesto.smlm
+
+dotnet run --project src/SistemaMaestro.Cli -- manifest verify `
+  --public .\public.pem --file .\manifiesto.smlm --product taller
+```
+
+El manifiesto incluye producto, versión, esquema, fecha, URL, SHA-256, canal y
+notas. `ManifestEvaluator` decide si hay actualización, si requiere respaldo por
+cambio de esquema y si se debe rechazar un esquema menor.
 
 ## Formato
 
